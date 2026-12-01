@@ -1,11 +1,13 @@
 name: surge-picks
 
-# 세션 트리거가 surge/run_request.txt 를 갱신해 푸시하면 실행된다
+# 평일 14:55 KST 정기 실행 (카톡 없이 추천과 사이트만 갱신) 또는 surge/run_request.txt 푸시로 실행된다
 on:
   push:
     branches: [main]
     paths: [surge/run_request.txt, surge/site.py, site/**]
   workflow_dispatch:
+  schedule:
+    - cron: '55 5 * * 1-5'
 
 permissions:
   contents: write
@@ -28,7 +30,7 @@ jobs:
       - name: 추천 실행 여부 (run_request 가 바뀐 커밋이거나 수동 실행일 때만)
         id: want
         run: |
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || git show --name-only --format= HEAD | grep -q '^surge/run_request.txt$'; then
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = schedule ] || git show --name-only --format= HEAD | grep -q '^surge/run_request.txt$'; then
             echo run=1 >> "$GITHUB_OUTPUT"
           fi
       - name: 추천 실행
